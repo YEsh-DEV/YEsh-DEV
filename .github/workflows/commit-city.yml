@@ -1,0 +1,29 @@
+name: Commit City
+
+on:
+  schedule:
+    - cron: "30 0 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/commit-city.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: thiraphat-ps-dev/commit-city@v1
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: dist/city.svg
+      - name: Push city SVG to output branch
+        run: |
+          cd dist
+          git init -q -b output
+          git add .
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm 'chore: update commit-city skyline'
+          git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" output
